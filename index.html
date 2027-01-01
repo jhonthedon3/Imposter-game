@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pass the Phone: Imposter</title>
+<meta name="claude:search" content="A party game for 3 to 15 friends sharing one phone. Each player privately reveals a picture card, imposters try to blend in, then the group discusses and votes out loud before the phone reveals the imposter. Dark, bold card design; also known as an impostor or spy word game.">
+<style>
+:root{color-scheme:dark;--bg:#1d1238;--panel:#2d1f52;--ink:#fff6e5;--mute:#b9aedb;--sun:#ffc531;--onsun:#231500;--red:#e8264a;--teal:#1fc7a8;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.4 ui-rounded,"SF Pro Rounded",system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+main{max-width:460px;margin:auto;padding:20px 16px;min-height:95vh;display:flex;flex-direction:column;gap:14px;animation:in .25s}
+@keyframes in{from{opacity:0}}
+@keyframes flip{from{transform:rotateY(90deg) scale(.85)}}
+h1{font-size:2.4rem;line-height:1;font-weight:900;text-align:center}h2{font-size:1.5rem;text-align:center;overflow-wrap:anywhere}
+p{text-align:center;color:var(--mute)}
+button,input{font:inherit;border:0;border-radius:14px;padding:14px;color:var(--ink);background:var(--panel);min-width:0}
+button{font-weight:800;cursor:pointer;touch-action:manipulation}button:disabled{opacity:.4}
+button:focus-visible,input:focus-visible{outline:3px solid var(--teal)}
+.go{background:var(--sun);color:var(--onsun);font-size:1.15rem;padding:19px}
+.row{display:flex;gap:8px;align-items:center}.row input{flex:1}
+.row b{flex:1}.row .n{flex:0;min-width:40px;text-align:center;font-size:1.5rem}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.on{background:var(--teal);color:#04261f}
+.mid{flex:1;display:flex;flex-direction:column;justify-content:center;gap:18px}
+.card{border-radius:28px;padding:36px 16px;text-align:center;background:var(--ink);color:var(--onsun);animation:flip .35s;border:10px solid var(--teal)}
+.card.imp{background:var(--red);color:#fff;border-color:#5c0718}
+.pic{font-size:min(42vw,190px);line-height:1.25;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.word{font-size:2.3rem;font-weight:900;text-transform:uppercase;overflow-wrap:anywhere}
+.big{font-size:5rem;text-align:center}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+body{background:radial-gradient(circle at 15% 0,#6d2fb8 0,transparent 55%),radial-gradient(circle at 90% 100%,#0f7f86 0,transparent 55%),var(--bg);background-attachment:fixed;min-height:100vh}
+h1{text-shadow:0 4px 0 #0006}
+button{transition:transform .12s,background .2s;box-shadow:0 4px 0 #0005}
+button:active:not(:disabled){transform:translateY(4px) scale(.97);box-shadow:none}
+input{border:2px solid #ffffff1f}input:focus{border-color:var(--sun)}
+.go{background:linear-gradient(110deg,#ffc531 35%,#fff0b8 50%,#ffc531 65%);background-size:250% 100%;animation:shine 2.5s linear infinite}
+@keyframes shine{from{background-position:100% 0}to{background-position:-150% 0}}
+.mid>*{animation:rise .5s cubic-bezier(.2,1.4,.4,1) backwards}
+.mid>:nth-child(2){animation-delay:.1s}.mid>:nth-child(3){animation-delay:.2s}.mid>:nth-child(4){animation-delay:.3s}
+.mid>.go{animation:rise .5s .3s backwards,shine 2.5s linear infinite}
+@keyframes rise{from{opacity:0;transform:translateY(30px) scale(.9)}}
+.mid>.card{animation:flip .7s cubic-bezier(.2,1.3,.4,1) backwards;box-shadow:0 20px 50px #0008,0 0 40px #1fc7a866}
+.mid>.card.imp{box-shadow:0 20px 50px #0008,0 0 45px #e8264a99}
+@keyframes flip{from{opacity:0;transform:perspective(800px) rotateY(180deg) scale(.5)}}
+.pic{animation:pop .6s .35s cubic-bezier(.2,1.8,.4,1) backwards,float 3s 1s ease-in-out infinite}
+.big{animation:float 2.5s ease-in-out infinite!important}
+@keyframes pop{from{transform:scale(0)}}
+@keyframes float{50%{transform:translateY(-10px) rotate(3deg)}}
+.confetti{position:fixed;top:-20px;width:9px;height:16px;pointer-events:none;animation:fall 2.8s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+@media(prefers-reduced-motion:reduce){*,.mid>*{animation:none!important}.confetti{display:none}}
+</style></head><body><main id="app"></main>
+<script>
+const RAW={
+"Animals":["🐾","🦁Lion,🐯Tiger,🐘Elephant,🐕Dog,🐈Cat,🐎Horse,🐄Cow,🐖Pig,🐑Sheep,🐐Goat,🐒Monkey,🦍Gorilla,🦊Fox,🐺Wolf,🐻Bear,🐼Panda,🐨Koala,🦘Kangaroo,🦒Giraffe,🦓Zebra,🦏Rhinoceros,🦛Hippopotamus,🐪Camel,🦌Deer,🐇Rabbit,🐿️Squirrel,🦔Hedgehog,🦇Bat,🐊Crocodile,🐢Turtle,🐍Snake,🦎Lizard,🐸Frog,🐬Dolphin,🐋Whale,🦈Shark,🐙Octopus,🦀Crab,🐧Penguin,🦉Owl,🦅Eagle,🦚Peacock,🦜Parrot,🦩Flamingo,🦋Butterfly,🐝Bee,🐜Ant,🕷️Spider,🐌Snail,🦂Scorpion"],
+"Vehicles":["🚗","🚗Car,🚕Taxi,🚌Bus,🚎Trolleybus,🏎️Race car,🚓Police car,🚑Ambulance,🚒Fire engine,🚐Minibus,🚚Delivery truck,🚛Lorry,🚜Tractor,🏍️Motorcycle,🛵Scooter,🚲Bicycle,🛴Kick scooter,🛺Auto rickshaw,🚂Train,🚊Tram,🚝Monorail,✈️Aeroplane,🚁Helicopter,🚀Rocket,🛸Flying saucer,⛵Sailboat,🚤Speedboat,🚢Ship,🛶Canoe,🚠Cable car,🛷Sled"],
+"Fruits":["🍎","🍎Apple,🥭Mango,🍌Banana,🍊Orange,🍇Grapes,🍉Watermelon,🍈Melon,🍋Lemon,🍍Pineapple,🍐Pear,🍑Peach,🍒Cherry,🍓Strawberry,🫐Blueberry,🥝Kiwi,🥥Coconut,🥑Avocado,🫒Olive"],
+"Food":["🍕","🍕Pizza,🍔Burger,🍟French fries,🌭Hot dog,🥪Sandwich,🌮Taco,🌯Burrito,🥗Salad,🍝Spaghetti,🍜Noodles,🍛Curry rice,🍣Sushi,🍤Fried prawn,🥟Dumpling,🥠Fortune cookie,🍿Popcorn,🥞Pancakes,🧇Waffle,🧀Cheese,🍳Fried egg,🍞Bread,🥐Croissant,🥨Pretzel,🥯Bagel,🍗Chicken leg,🍦Soft ice cream,🍩Doughnut,🍪Cookie,🎂Birthday cake,🧁Cupcake,🍫Chocolate,🍬Candy,🍭Lollipop,🍯Honey,🥛Milk,☕Coffee,🧃Juice box,🌽Corn,🥕Carrot,🥔Potato"],
+"Everyday Objects":["🔑","🔑Key,🔒Lock,✂️Scissors,✏️Pencil,🖊️Pen,📏Ruler,📎Paperclip,📖Book,✉️Envelope,🎒Backpack,👓Glasses,☂️Umbrella,⌚Wristwatch,⏰Alarm clock,🕯️Candle,💡Light bulb,🔦Torch,🪑Chair,🛏️Bed,🛋️Sofa,🚪Door,🪟Window,🪞Mirror,🚽Toilet,🚿Shower,🛁Bathtub,🧼Soap,🪥Toothbrush,🧹Broom,🪣Bucket,🧺Basket,🔨Hammer,🪛Screwdriver,🔧Wrench,🪜Ladder,🧲Magnet,🥄Spoon,🍴Fork and knife,👟Shoe,🧢Cap,👑Crown,🎁Gift,🎈Balloon,🧸Teddy bear"],
+"Sports":["⚽","⚽Football,🏏Cricket,🏀Basketball,🏈American football,⚾Baseball,🎾Tennis,🏐Volleyball,🏉Rugby,🎱Billiards,🏓Table tennis,🏸Badminton,🏒Ice hockey,🏑Field hockey,🥍Lacrosse,⛳Golf,🏹Archery,🎣Fishing,🤿Diving,🥊Boxing,🥋Martial arts,⛸️Ice skating,🎿Skiing,🏂Snowboarding,🏋️Weightlifting,🤸Gymnastics,🤺Fencing,🏄Surfing,🏊Swimming,🚣Rowing,🧗Climbing,🚴Cycling,🏇Horse racing,🤼Wrestling,🎳Bowling,🛹Skateboarding"],
+"Places":["🗺️","🏠House,🏢Office,🏫School,🏥Hospital,🏦Bank,🏨Hotel,🏪Shop,🏬Shopping mall,🏭Factory,🏰Castle,🗼Tower,🗽Statue,⛪Church,🕌Mosque,🛕Temple,🕍Synagogue,⛲Fountain,⛺Campsite,🏖️Beach,🏜️Desert,🏝️Island,🌋Volcano,⛰️Mountain,🏕️Forest camp,🏟️Stadium,🎡Ferris wheel,🎢Roller coaster,🎪Circus,🌉Bridge,⛽Petrol station,🏛️Museum"],
+"Technology and Gadgets":["💻","📱Mobile phone,💻Laptop,🖥️Desktop computer,⌨️Keyboard,🖱️Computer mouse,🖨️Printer,📷Camera,📹Video camera,📺Television,📻Radio,🎙️Microphone,🎧Headphones,🔊Speaker,🎮Game controller,🕹️Joystick,🔋Battery,🔌Plug,💾Floppy disk,💿Compact disc,☎️Telephone,📠Fax machine,📟Pager,🛰️Satellite,🔭Telescope,🔬Microscope,🤖Robot,🧮Abacus,⏱️Stopwatch,📽️Film projector,📡Satellite dish"]};
+const DATA={};for(const c in RAW)DATA[c]={icon:RAW[c][0],items:RAW[c][1].split(",").map(s=>{const i=s.search(/[A-Z]/);return[s.slice(0,i),s.slice(i)]})};
+const CATS=Object.keys(DATA),app=document.getElementById("app");
+let S={names:["","",""],cats:[...CATS],random:false,imps:1,manual:false};
+try{const v=JSON.parse(localStorage.getItem("ptp"));if(v&&v.names.length>=3)S=v}catch(e){}
+const save=()=>{try{localStorage.setItem("ptp",JSON.stringify(S))}catch(e){}};
+const rnd=n=>{const a=new Uint32Array(1),lim=4294967296-4294967296%n;do crypto.getRandomValues(a);while(a[0]>=lim);return a[0]%n};
+const esc=s=>s.replace(/[&<>"]/g,c=>"&#"+c.charCodeAt(0)+";");
+const auto=n=>n>=13?3:n>=9?2:1;
+let G=null,hist=[],used=new Set,cover=null;
+/* render a screen: html plus handlers keyed by data-a; taps ignored briefly to stop double-tap reveals */
+function show(html,acts,wait=0){cover=null;app.innerHTML=html;app.style.animation="none";app.offsetWidth;app.style.animation="";scrollTo(0,0);const t=Date.now();
+app.onclick=e=>{const b=e.target.closest("[data-a]");if(!b||b.disabled||Date.now()-t<wait)return;const[a,v]=b.dataset.a.split(":");acts[a](+v)}}
+const btn=(a,l,c="",x="")=>`<button data-a="${a}" class="${c}" ${x}>${l}</button>`;
+const step=(label,val,a)=>`<div class="row"><b>${label}</b>${btn(a+":-1","−","",'aria-label="Fewer"')}<b class="n">${val}</b>${btn(a+":1","+","",'aria-label="More"')}</div>`;
+
+function menu(msg=""){G=null;const n=S.names.length;if(!S.manual)S.imps=auto(n);S.imps=Math.max(1,Math.min(S.imps,n-1));save();
+show(`<h1>Pass the phone:<br>Imposter 🕵️</h1>
+${step("Players",n,"count")}
+${S.names.map((v,i)=>`<div class="row"><input data-i="${i}" maxlength="16" placeholder="Player ${i+1}" aria-label="Player ${i+1} name" value="${esc(v)}" autocomplete="off">${btn("del:"+i,"✕","",n<=3?"disabled":'aria-label="Remove player"')}</div>`).join("")}
+${step("Imposters",S.imps,"imp")}
+<h2>Categories</h2><div class="grid">${CATS.map((c,i)=>btn("cat:"+i,DATA[c].icon+" "+c,!S.random&&S.cats.includes(c)?"on":"")).join("")}
+${btn("all","✅ All",!S.random&&S.cats.length==CATS.length?"on":"")}${btn("rand","🎲 Random category",S.random?"on":"")}</div>
+<p role="alert">${msg}</p>${btn("start","Start game","go")}`,{
+count:d=>{if(d>0&&n<15)S.names.push("");if(d<0&&n>3)S.names.pop();menu()},
+del:i=>{S.names.splice(i,1);menu()},
+imp:d=>{S.imps+=d;S.manual=true;menu()},
+cat:i=>{const c=CATS[i];if(S.random){S.random=false;S.cats=[c]}else S.cats=S.cats.includes(c)?S.cats.filter(x=>x!=c):[...S.cats,c];menu()},
+all:()=>{S.random=false;S.cats=[...CATS];menu()},
+rand:()=>{S.random=!S.random;menu()},
+start:start});
+app.oninput=e=>{if(e.target.dataset.i!=null){S.names[e.target.dataset.i]=e.target.value;save()}}}
+
+function start(){const names=S.names.map((v,i)=>v.trim()||"Player "+(i+1));
+if(new Set(names.map(x=>x.toLowerCase())).size<names.length)return menu("Give each player a different name.");
+if(!S.random&&!S.cats.length)return menu("Pick at least one category.");
+const pool=S.random?[CATS[rnd(CATS.length)]]:S.cats,cat=pool[rnd(pool.length)];
+let items=DATA[cat].items.filter(x=>!used.has(x[1]));if(!items.length){DATA[cat].items.forEach(x=>used.delete(x[1]));items=DATA[cat].items}
+const item=items[rnd(items.length)];used.add(item[1]);
+let imps,key,tries=0;do{const o=names.map((_,i)=>i);for(let i=o.length-1;i;i--){const j=rnd(i+1);[o[i],o[j]]=[o[j],o[i]]}imps=o.slice(0,S.imps);key=[...imps].sort().join()}while(++tries<20&&hist[0]===key&&hist[1]===key);
+hist=[key,hist[0]];G={names,pic:item[0],word:item[1],cat,imps};handoff(0)}
+
+function handoff(i){const n=esc(G.names[i]);
+show(`<div class="mid"><div class="big">📱</div><h2>Pass the phone to ${n}</h2><p>Everyone else, look away.</p>${btn("see",n+", tap to reveal your card","go")}</div>${btn("quit","Cancel round")}`,
+{see:()=>reveal(i),quit:()=>menu()},700)}
+function reveal(i){const imp=G.imps.includes(i);
+show(`<div class="mid">${imp?`<div class="card imp"><div class="pic">🎭</div><div class="word">I am imposter</div></div>`:`<div class="card"><div class="pic" aria-hidden="true">${G.pic}</div><div class="word">${G.word}</div></div>`}${btn("hide","Hide & pass phone","go")}</div>`,
+{hide:()=>i+1<G.names.length?handoff(i+1):ready()},600);cover=()=>handoff(i)}
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&cover)cover()});
+
+function ready(){show(`<div class="mid"><div class="big">🗣️</div><h1>Let the game begin!</h1><h2>${esc(G.names[rnd(G.names.length)])} gives the first clue</h2><p>Discuss and vote out loud. Tap below only when the group has decided.</p>${btn("r","Show who is imposter","go")}</div>`,{r:result},1500)}
+function result(){show(`<div class="mid"><h1>${G.imps.length>1?"The imposters are":"The imposter is"}</h1><div class="card imp"><div class="pic">🎭</div><div class="word">${G.imps.map(i=>esc(G.names[i])).join("<br>")}</div></div><div class="card"><div class="pic">${G.pic}</div><div class="word">${G.word}</div></div></div>
+${btn("again","Play again","go")}${btn("set","Change categories or settings")}${btn("home","Return to main menu")}`,{again:start,set:()=>menu(),home:home},700)}
+function home(){G=null;show(`<div class="mid"><div class="big">🕵️</div><h1>Pass the phone:<br>Imposter</h1><p>One phone. 3 to 15 friends.</p>${btn("p","Play","go")}</div>`,{p:()=>menu()})}
+const plainResult=result;
+result=()=>{plainResult();for(let i=0;i<60;i++){const c=document.createElement("i");c.className="confetti";c.style.cssText=`left:${rnd(100)}%;background:${["#ffc531","#e8264a","#1fc7a8","#fff6e5"][i%4]};animation-delay:${rnd(900)}ms`;document.body.append(c);setTimeout(()=>c.remove(),4000)}};
+home();
+</script></body></html>
