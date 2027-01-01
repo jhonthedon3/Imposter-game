@@ -1,0 +1,26 @@
+name: Build APK
+on: [push, workflow_dispatch]
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: |
+          mkdir www && cp index.html www/
+          npm init -y
+          npm install @capacitor/core@8 @capacitor/android@8
+          npm install -D @capacitor/cli@8
+          npx cap init Imposter com.sahil.imposter --web-dir www
+          npx cap add android
+          cd android && ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v7
+        with:
+          name: imposter-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
